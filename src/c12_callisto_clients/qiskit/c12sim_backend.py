@@ -1,12 +1,12 @@
 from collections.abc import Iterable
-from typing import NewType
+from typing import TYPE_CHECKING, NewType
 
 from numpy import pi
 from qiskit import qasm2
 from qiskit.circuit import Measure, Parameter, QuantumCircuit
 from qiskit.circuit.equivalence_library import SessionEquivalenceLibrary
 from qiskit.circuit.library import CRXGate, CXGate, RXGate, RYGate, RZGate, iSwapGate
-from qiskit.providers import BackendV2, Options, Provider
+from qiskit.providers import BackendV2, Options
 from qiskit.synthesis import TwoQubitBasisDecomposer
 from qiskit.transpiler import InstructionProperties, Target
 
@@ -14,6 +14,9 @@ from c12_callisto_clients.api.client import Request
 from c12_callisto_clients.api.exceptions import ApiError
 from c12_callisto_clients.qiskit.c12sim_job import C12SimJob
 from c12_callisto_clients.qiskit.exceptions import C12SimJobError
+
+if TYPE_CHECKING:
+    from c12_callisto_clients.qiskit.c12sim_provider import C12SimProvider
 
 gate_name_to_instruction_mapper = {
     "rx": RXGate(Parameter("theta")),
@@ -44,7 +47,7 @@ class C12SimBackend(BackendV2):
         self,
         name: str,
         request: Request,
-        provider: Provider | None = None,
+        provider: "C12SimProvider | None" = None,
         properties: dict | None = None,
         **fields,
     ):

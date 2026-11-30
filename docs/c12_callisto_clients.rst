@@ -13,8 +13,6 @@ Subpackages
 
    c12_callisto_clients.qiskit
 
-   c12_callisto_clients.qiskit_back
-
 
 Submodules
 ----------
