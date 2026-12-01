@@ -1,9 +1,9 @@
 [project]
 name = "c12_callisto_clients"
-version = "2.1.12"
+version = "3.0.0"
 description = "Different adapters for the access to the C12 Callisto quantum emulator."
 authors = [{ name = "C12 Quantum Electronics", email = "dev@c12qe.com" }]
-requires-python = ">=3.10,<3.12"
+requires-python = ">=3.11,<3.12"
 readme = "README.md"
 license = { text = "Proprietary" }
 keywords = [
@@ -17,7 +17,6 @@ keywords = [
 classifiers = [
     "License :: Other/Proprietary License",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
@@ -87,13 +86,13 @@ pythonpath = "src"
 [tool.pyright]
 include = ["src/c12_callisto_clients"]
 extraPaths = ["src"]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 typeCheckingMode = "standard"
 venvPath = "."
 venv = ".venv"
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 src = ["src"]
 exclude = [
