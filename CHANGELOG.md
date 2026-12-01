@@ -20,6 +20,15 @@
 - API error messages now include the response body so Pydantic validation failures surface instead of being masked as generic status codes.
 - Pyright and ruff are clean across the package.
 
+### Security
+
+- Bumped direct dependencies and refreshed `uv.lock` to resolve known advisories:
+  - `requests>=2.33.0` (CVE-2026-25645 — insecure temp file reuse in `extract_zipped_paths`).
+  - `urllib3>=2.8.0`, unpinned from `==2.6.3` (CVE-2026-44431/44432, CVE-2026-97687/97688/97689 — header leaks on proxied redirects, decompression-bomb bypass, chunked-deflate infinite loop, HTTPS proxy TLS config ignored, unbounded chunk-size buffering).
+  - `pytest>=9.0.3` (CVE-2025-71176 — vulnerable tmpdir handling).
+  - `setuptools>=84.1.0` in `[build-system]` (CVE-2026-59890 and GHSA-xmj3-9gf7-h52w — MANIFEST.in exclusion bypass and Windows path escape).
+- Transitive upgrades via `uv lock --upgrade`: `certifi` 2026.11.20, `idna` 3.20, `pygments` 2.21.0, `python-dotenv` 1.2.4.
+
 ### Internal
 
 - Project toolchain migrated to `uv`.

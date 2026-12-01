@@ -28,13 +28,13 @@ classifiers = [
 ]
 dependencies = [
     "pydantic-settings>=2.10",
-    "requests>=2.32",
+    "requests>=2.33.0",
     "traitlets>=5.14",
     "pydantic>=2.9",
     "qiskit>=2.6,<3",
     "qiskit-aer>=0.17",
     "pytket>=1.33,<1.34",
-    "urllib3 (==2.6.3)",
+    "urllib3>=2.8.0",
     "ipykernel>=7.3.0",
     "matplotlib>=3.10.9",
     "pylatexenc>=2.11",
@@ -44,7 +44,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pyright>=1.1.411",
-    "pytest>=8.4.1",
+    "pytest>=9.0.3",
     "ruff>=0.15.20",
 ]
 
@@ -55,7 +55,7 @@ all = [
     "qiskit>=2.6,<3",
     "pytket>=1.33,<1.34",
 ]
-dev = ["pytest>=7.1.1"]
+dev = ["pytest>=9.0.3"]
 
 [project.urls]
 Homepage = "https://www.c12qe.com"
@@ -64,7 +64,7 @@ Documentation = "https://c12qe.github.io/c12-callisto-clients/"
 Issues = "https://github.com/c12qe/c12simulator-clients/issues"
 
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=84.1.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
