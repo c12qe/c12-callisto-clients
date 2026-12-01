@@ -13,18 +13,15 @@ class C12SimProvider:
     It gives (provides) access to C12SIM backend.
     """
 
-    _request: Request = None
-    _user_configs: UserConfigs = None
-
     def __init__(self, user_config: UserConfigs):
-        self._user_configs = user_config
-        self._request = Request(self._user_configs.token, self._user_configs.verbose)
+        self._user_configs: UserConfigs = user_config
+        self._request: Request = Request(self._user_configs.token, self._user_configs.verbose)
 
     @property
     def user_configs(self):
         return self._user_configs
 
-    def backends(self, name=None, **kwargs) -> list[str]:
+    def backends(self, name=None, **kwargs) -> list[dict]:
         """
         Return all available backends for the current user.
 

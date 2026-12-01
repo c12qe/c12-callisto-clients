@@ -44,7 +44,7 @@ class Request:
         self._auth_token = auth_token
         self._auth_header = {"Authorization": "Bearer " + self._auth_token}
 
-    def do_request(self, url: str, method: str, params: dict | None = None, header: dict | None = None) -> object:
+    def do_request(self, url: str, method: str, params: dict | None = None, header: dict | None = None) -> dict:
         """
         Generic function for performing the API request.
 
@@ -98,7 +98,7 @@ class Request:
         output_data: str | None = None,
         timeout: float | None = None,
         wait: float = 5,
-    ) -> object:
+    ) -> dict:
         """
          Wait for the job state is finished or an error during the job execution
          occurred.
