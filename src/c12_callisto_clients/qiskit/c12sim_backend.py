@@ -134,7 +134,6 @@ class C12SimBackend(BackendV2):
             jobs = self._request.get_user_jobs(limit, offset)
         except ApiError as err:
             raise C12SimJobError("Error getting user jobs") from err
-
         result = [
             C12SimJob(
                 backend=self,

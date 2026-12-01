@@ -119,12 +119,19 @@ class C12SimJob(JobV1):
             return None
 
         self._status = get_qiskit_status(job["status"])
-        self._metadata = {
+        # Merge rather than replace: some endpoints (e.g. /jobs list) return
+        # empty strings for task/task_orig to keep the payload small, and
+        # overwriting with "" would wipe values set by the original constructor.
+        inner = self.metadata.setdefault("metadata", {})
+        fresh = {
             "qasm": job["task"],
             "shots": job["options"]["shots"],
             "result": job["options"]["result"],
             "qasm_orig": job["task_orig"],
         }
+        for key, value in fresh.items():
+            if value or key not in inner:
+                inner[key] = value
         self._result_data = job["result"]
         self._error = job["errors"]
 
@@ -282,10 +289,15 @@ class C12SimJob(JobV1):
         if self.metadata is None or "qasm" not in self.metadata["metadata"]:
             return None
         if transpiled:
-            return self.metadata["metadata"]["qasm"]
-        else:
-            # Added for some backward compatibility
-            return self.metadata["metadata"]["qasm_orig"] if "qasm_orig" in self.metadata["metadata"] else None
+            qasm = self.metadata["metadata"]["qasm"]
+            # The /jobs list endpoint returns an empty transpiled task to keep
+            # the payload small; fetch it from /job (single) on demand.
+            if not qasm:
+                self.refresh()
+                qasm = self.metadata["metadata"].get("qasm", "")
+            return qasm or None
+        # Added for some backward compatibility
+        return self.metadata["metadata"]["qasm_orig"] if "qasm_orig" in self.metadata["metadata"] else None
 
     def get_circuit(self, transpiled: bool = False) -> QuantumCircuit | None:
         """

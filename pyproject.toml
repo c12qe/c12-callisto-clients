@@ -37,6 +37,8 @@ dependencies = [
     "pytket>=1.33,<1.34",
     "urllib3 (==2.6.3)",
     "ipykernel>=7.3.0",
+    "matplotlib>=3.10.9",
+    "pylatexenc>=2.11",
 ]
 
 
