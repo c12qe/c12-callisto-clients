@@ -16,7 +16,7 @@ current_version = os.environ.get("current_version")
 project = "CALLISTO"
 copyright = "2024, C12 Quantum Electronics"
 author = "C12 Quantum Electronics"
-release = f"{current_version if current_version != 'latest' else '2.1.0'}"
+release = f"{current_version if current_version != 'latest' else '3.0.0'}"
 
 
 extensions = ["sphinx.ext.autodoc", "myst_parser", "nbsphinx"]
@@ -29,7 +29,7 @@ html_theme = "furo"
 html_static_path = ["_static"]
 html_favicon = "_static/favicon.png"
 html_theme_options = {
-    "announcement": f"We're pleased to announce that <bold>CALLISTO {current_version if current_version != 'latest' else '2.2.0'}</bold> is now released!",
+    "announcement": f"We're pleased to announce that <bold>CALLISTO {current_version if current_version != 'latest' else '3.0.0'}</bold> is now released!",
     "light_css_variables": {
         "color-brand-primary": "#3A3938",
         "color-brand-content": "#D6A018",
