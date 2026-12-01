@@ -2,6 +2,11 @@
 #   tag: 'furo_test'
 #   languages:
 #     - "en"
+"3.0.0":
+  tag: '3.0.0'
+  languages:
+      - "en"
+
 "2.2.0":
   tag: '2.2.0'
   languages:
