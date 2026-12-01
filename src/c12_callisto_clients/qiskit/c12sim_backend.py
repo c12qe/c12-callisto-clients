@@ -1,12 +1,12 @@
 from collections.abc import Iterable
-from typing import NewType
+from typing import TYPE_CHECKING
 
 from numpy import pi
 from qiskit import qasm2
 from qiskit.circuit import Measure, Parameter, QuantumCircuit
 from qiskit.circuit.equivalence_library import SessionEquivalenceLibrary
 from qiskit.circuit.library import CRXGate, CXGate, RXGate, RYGate, RZGate, iSwapGate
-from qiskit.providers import BackendV2, Options, Provider
+from qiskit.providers import BackendV2, Options
 from qiskit.synthesis import TwoQubitBasisDecomposer
 from qiskit.transpiler import InstructionProperties, Target
 
@@ -14,6 +14,9 @@ from c12_callisto_clients.api.client import Request
 from c12_callisto_clients.api.exceptions import ApiError
 from c12_callisto_clients.qiskit.c12sim_job import C12SimJob
 from c12_callisto_clients.qiskit.exceptions import C12SimJobError
+
+if TYPE_CHECKING:
+    from c12_callisto_clients.qiskit.c12sim_provider import C12SimProvider
 
 gate_name_to_instruction_mapper = {
     "rx": RXGate(Parameter("theta")),
@@ -24,10 +27,7 @@ gate_name_to_instruction_mapper = {
     "cx": CXGate(),
 }
 
-InstOpsType = NewType(
-    "InstOpsType",
-    dict[tuple[int] | tuple[int, int], InstructionProperties | None] | None,
-)
+InstOpsType = dict[tuple[int, ...], InstructionProperties | None]
 
 
 class C12SimBackend(BackendV2):
@@ -36,7 +36,7 @@ class C12SimBackend(BackendV2):
     """
 
     @classmethod
-    def _default_options(cls):
+    def _default_options(cls) -> Options:  # pyright: ignore[reportIncompatibleMethodOverride]
         options = Options()
         return options
 
@@ -44,8 +44,8 @@ class C12SimBackend(BackendV2):
         self,
         name: str,
         request: Request,
-        provider: Provider | None = None,
-        properties: dict | None = None,
+        properties: dict,
+        provider: "C12SimProvider | None" = None,
         **fields,
     ):
         """
@@ -74,7 +74,7 @@ class C12SimBackend(BackendV2):
         return self._request
 
     @property
-    def target(self):
+    def target(self) -> Target:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         The Target class is used to represent a backend or hardware target.
         It provides information about the capabilities and properties of a quantum device or
@@ -134,7 +134,6 @@ class C12SimBackend(BackendV2):
             jobs = self._request.get_user_jobs(limit, offset)
         except ApiError as err:
             raise C12SimJobError("Error getting user jobs") from err
-
         result = [
             C12SimJob(
                 backend=self,
@@ -222,7 +221,7 @@ class C12SimBackend(BackendV2):
 
         return qasm2.dumps(tmp_qc)
 
-    def run(self, run_input, **options) -> C12SimJob | list[C12SimJob]:
+    def run(self, run_input, **options) -> C12SimJob | list[C12SimJob]:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         This method returns a :class:`~qiskit.providers.Job` object that runs circuits.
 

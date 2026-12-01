@@ -5,20 +5,23 @@
 from collections.abc import Sequence
 
 import numpy as np
-from pytket import Circuit, OpType
+from pytket._tket.circuit import Circuit
 from pytket.architecture import FullyConnected
-from pytket.backends import Backend, CircuitNotRunError, CircuitStatus, StatusEnum
+from pytket.backends.backend import Backend
+from pytket.backends.backend_exceptions import CircuitNotRunError
 from pytket.backends.backendinfo import BackendInfo
 from pytket.backends.backendresult import BackendResult
 from pytket.backends.resulthandle import ResultHandle, _ResultIdTuple
+from pytket.backends.status import CircuitStatus, StatusEnum
+from pytket.circuit import OpType
 from pytket.passes import (
+    AutoRebase,
     BasePass,
     DecomposeBoxes,
     FullPeepholeOptimise,
     SequencePass,
     SimplifyInitial,
     SynthesiseTket,
-    auto_rebase_pass,
 )
 from pytket.predicates import (
     MaxNQubitsPredicate,
@@ -27,8 +30,8 @@ from pytket.predicates import (
     NoSymbolsPredicate,
     Predicate,
 )
-from pytket.qasm import circuit_to_qasm_str
-from pytket.utils import OutcomeArray
+from pytket.qasm.qasm import circuit_to_qasm_str
+from pytket.utils.outcomearray import OutcomeArray
 from pytket.utils.results import KwargTypes
 
 from c12_callisto_clients.api.client import ApiError, Request
@@ -52,7 +55,6 @@ class CallistoRunningError(Exception):
 class CallistoBackend(Backend):
     """A pytket Backing wrapper class for the C12 emulator"""
 
-    _access_token: str = None  # Token used to access the C12 API
     _backend_info: BackendInfo | None = None
 
     _supports_state = True  # Callisto supports retrieval of the statevector
@@ -79,7 +81,7 @@ class CallistoBackend(Backend):
         super().__init__()
 
         self._backend_name = backend_name
-        self._access_token = token
+        self._access_token: str = token
         self._request = Request(self._access_token, verbose)
 
     @property
@@ -101,9 +103,6 @@ class CallistoBackend(Backend):
         :param backend_name: string representing the backend name for the instance.
         :return: BackendInfo or None
         """
-        if backend_name is None or self._request is None:
-            return None
-
         try:
             backends = self._request.get_backends()
         except PermissionError as permission_error:
@@ -128,7 +127,7 @@ class CallistoBackend(Backend):
         """
         name = data["backend_name"]
         n_qubits = data["n_qubits"]
-        gate_set: list[str] = data["basis_gates"]
+        gate_set: set[OpType] = {gate_mapping[g] for g in data["basis_gates"] if g in gate_mapping}
 
         return BackendInfo(
             name=name,
@@ -148,9 +147,13 @@ class CallistoBackend(Backend):
 
         :return: list of the predicates
         """
-        predicates = [
+        info = self.backend_info
+        if info is None:
+            raise CallistoRunningError("Backend info unavailable; cannot build predicates.")
+
+        predicates: list[Predicate] = [
             NoMidMeasurePredicate(),  # No mid circuit measurements
-            MaxNQubitsPredicate(self.backend_info.n_nodes),  # Max number of qubits
+            MaxNQubitsPredicate(info.n_nodes),  # Max number of qubits
             NoClassicalControlPredicate(),  # No classical control statements
             NoSymbolsPredicate(),  # No symbols
         ]
@@ -199,7 +202,7 @@ class CallistoBackend(Backend):
         :param handle: ResultHandle of a job
         :return: UUID of the job
         """
-        return handle[0]
+        return str(handle[0])
 
     @staticmethod
     def get_circuit_status(status: str) -> StatusEnum:
@@ -248,7 +251,7 @@ class CallistoBackend(Backend):
             return CircuitStatus(status)
 
         if status in [StatusEnum.ERROR, StatusEnum.COMPLETED]:
-            error_message: str = self.get_error_message(handle)
+            error_message = self.get_error_message(handle) or ""
             return CircuitStatus(status, error_message)
 
         return CircuitStatus(status)
@@ -380,7 +383,7 @@ class CallistoBackend(Backend):
         :param handle: job handle
         :return: error message or None
         """
-        job_id = handle[0]
+        job_id = str(handle[0])
         data = self._request.get_job_result(job_id)
         return data["errors"] if "errors" in data else None
 
@@ -393,7 +396,7 @@ class CallistoBackend(Backend):
         except CircuitNotRunError:  # if the job hasn't been started, run it
             timeout = kwargs.get("timeout", 60)
             wait = kwargs.get("wait", 5)
-            job_id = handle[0]
+            job_id = str(handle[0])
 
             data = self._retrieve_job(job_id, timeout=timeout, wait=wait)
 
@@ -410,8 +413,8 @@ class CallistoBackend(Backend):
         self,
         jobid: str,
         result_type: str = "counts,statevector,density_matrix",
-        timeout: int | None = None,
-        wait: int | None = None,
+        timeout: float | None = None,
+        wait: float = 5,
     ) -> dict:
         """Get the results from the server"""
         if self._request is None or self._backend_name is None:
@@ -426,9 +429,12 @@ class CallistoBackend(Backend):
     def rebase_pass(self) -> BasePass:
         """A single compilation pass that when run converts all gates in a Circuit to an OpType supported by the
         Backend (ignoring architecture constraints)."""
-        return auto_rebase_pass(self.backend_info.gate_set)
+        info = self.backend_info
+        if info is None:
+            raise CallistoRunningError("Backend info unavailable; cannot build rebase pass.")
+        return AutoRebase(info.gate_set)
 
-    def _update_cache_result(self, handle: ResultHandle, result: BackendResult) -> None:
+    def _update_cache_result(self, handle: ResultHandle, result: dict) -> None:
         """update the results"""
         if handle in self._cache:
             self._cache[handle].update(result)

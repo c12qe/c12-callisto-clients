@@ -1,8 +1,9 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 import numpy as np
 from qiskit import QuantumCircuit
-from qiskit.providers import BackendV2, JobV1
+from qiskit.providers import JobV1
 from qiskit.providers.jobstatus import JOB_FINAL_STATES, JobStatus
 from qiskit.quantum_info import DensityMatrix, Statevector
 from qiskit.result import Result
@@ -10,6 +11,9 @@ from qiskit.result.models import ExperimentResult, ExperimentResultData
 
 from c12_callisto_clients.api.exceptions import ApiError
 from c12_callisto_clients.qiskit.exceptions import C12SimApiError, C12SimJobError
+
+if TYPE_CHECKING:
+    from c12_callisto_clients.qiskit.c12sim_backend import C12SimBackend
 
 
 def get_qiskit_status(status: str) -> JobStatus:
@@ -52,10 +56,10 @@ def get_qiskit_status(status: str) -> JobStatus:
 class C12SimJob(JobV1):
     """Class representing the C12Sim Job"""
 
-    def __init__(self, backend: BackendV2, job_id: str, **metadata):
+    def __init__(self, backend: "C12SimBackend", job_id: str, **metadata):
         super().__init__(backend=backend, job_id=job_id, metadata=metadata)
         self._job_id = job_id  # uuid of the job
-        self._backend = backend  # backend instance
+        self._backend: C12SimBackend = backend  # backend instance
         self._date = datetime.now()
         self._metadata = metadata  # additional data
         self._result = None  # result of the job
@@ -115,12 +119,19 @@ class C12SimJob(JobV1):
             return None
 
         self._status = get_qiskit_status(job["status"])
-        self._metadata = {
+        # Merge rather than replace: some endpoints (e.g. /jobs list) return
+        # empty strings for task/task_orig to keep the payload small, and
+        # overwriting with "" would wipe values set by the original constructor.
+        inner = self.metadata.setdefault("metadata", {})
+        fresh = {
             "qasm": job["task"],
             "shots": job["options"]["shots"],
             "result": job["options"]["result"],
             "qasm_orig": job["task_orig"],
         }
+        for key, value in fresh.items():
+            if value or key not in inner:
+                inner[key] = value
         self._result_data = job["result"]
         self._error = job["errors"]
 
@@ -128,7 +139,7 @@ class C12SimJob(JobV1):
         self,
         timeout: float | None = None,
         wait: float = 5,
-        required_states: tuple[JobStatus] = JOB_FINAL_STATES,
+        required_states: tuple[JobStatus, ...] = JOB_FINAL_STATES,
     ) -> bool:
         """
         Wrapper: waiting for the job completion.
@@ -278,10 +289,15 @@ class C12SimJob(JobV1):
         if self.metadata is None or "qasm" not in self.metadata["metadata"]:
             return None
         if transpiled:
-            return self.metadata["metadata"]["qasm"]
-        else:
-            # Added for some backward compatibility
-            return self.metadata["metadata"]["qasm_orig"] if "qasm_orig" in self.metadata["metadata"] else None
+            qasm = self.metadata["metadata"]["qasm"]
+            # The /jobs list endpoint returns an empty transpiled task to keep
+            # the payload small; fetch it from /job (single) on demand.
+            if not qasm:
+                self.refresh()
+                qasm = self.metadata["metadata"].get("qasm", "")
+            return qasm or None
+        # Added for some backward compatibility
+        return self.metadata["metadata"]["qasm_orig"] if "qasm_orig" in self.metadata["metadata"] else None
 
     def get_circuit(self, transpiled: bool = False) -> QuantumCircuit | None:
         """

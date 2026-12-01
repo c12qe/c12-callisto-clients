@@ -1,4 +1,3 @@
-import json
 import time
 
 import numpy as np
@@ -45,7 +44,7 @@ class Request:
         self._auth_token = auth_token
         self._auth_header = {"Authorization": "Bearer " + self._auth_token}
 
-    def do_request(self, url: str, method: str, params: dict | None = None, header: dict | None = None) -> object:
+    def do_request(self, url: str, method: str, params: dict | None = None, header: dict | None = None) -> dict:
         """
         Generic function for performing the API request.
 
@@ -70,7 +69,7 @@ class Request:
             print(f"Calling API {method}:{url} with params {params}")
 
         if method == "post":
-            response = requests.request(method=method, url=url, data=json.dumps(params), headers=headers, timeout=60)
+            response = requests.request(method=method, url=url, json=params, headers=headers, timeout=60)
         else:
             response = requests.request(method=method, url=url, params=params, headers=headers, timeout=60)
         status = response.status_code
@@ -82,7 +81,7 @@ class Request:
             raise PermissionError("You do not have a proper credentials to access the requested endpoint.")
 
         if status < 200 or status >= 300:
-            raise ApiError(f"Error occurred during the execution of the request: {status}")
+            raise ApiError(f"Error occurred during the execution of the request: {status} — {response.text}")
 
         if self._verbose:
             print(f"Response body: {response.json()}")
@@ -99,7 +98,7 @@ class Request:
         output_data: str | None = None,
         timeout: float | None = None,
         wait: float = 5,
-    ) -> object:
+    ) -> dict:
         """
          Wait for the job state is finished or an error during the job execution
          occurred.
@@ -174,7 +173,7 @@ class Request:
             else:
                 params["inistatevector"] = np.array2string(np.array(ini), separator=",", suppress_small=True)
         if ini_noise:
-            params["ininoise"] = True
+            params["ininoisy"] = True
 
         if physical_params is not None:
             params["physical_params"] = physical_params

@@ -1,9 +1,9 @@
 [project]
 name = "c12_callisto_clients"
-version = "2.1.12"
+version = "3.0.0"
 description = "Different adapters for the access to the C12 Callisto quantum emulator."
 authors = [{ name = "C12 Quantum Electronics", email = "dev@c12qe.com" }]
-requires-python = ">=3.10,<3.12"
+requires-python = ">=3.11,<3.12"
 readme = "README.md"
 license = { text = "Proprietary" }
 keywords = [
@@ -17,7 +17,6 @@ keywords = [
 classifiers = [
     "License :: Other/Proprietary License",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
@@ -29,30 +28,34 @@ classifiers = [
 ]
 dependencies = [
     "pydantic-settings>=2.10",
-    "requests>=2.32",
+    "requests>=2.33.0",
     "traitlets>=5.14",
     "pydantic>=2.9",
-    "qiskit>=1.4, <1.5",
+    "qiskit>=2.6,<3",
+    "qiskit-aer>=0.17",
     "pytket>=1.33,<1.34",
-    "urllib3 (==2.6.3)",
+    "urllib3>=2.8.0",
+    "ipykernel>=7.3.0",
+    "matplotlib>=3.10.9",
+    "pylatexenc>=2.11",
 ]
 
 
 [dependency-groups]
 dev = [
     "pyright>=1.1.411",
-    "pytest>=8.4.1",
+    "pytest>=9.0.3",
     "ruff>=0.15.20",
 ]
 
 [project.optional-dependencies]
-qiskit = ["qiskit>=1.4, <1.5"]
+qiskit = ["qiskit>=2.6,<3"]
 pytket = ["pytket>=1.33,<1.34"]
 all = [
-    "qiskit>=1.4, <1.5",
+    "qiskit>=2.6,<3",
     "pytket>=1.33,<1.34",
 ]
-dev = ["pytest>=7.1.1"]
+dev = ["pytest>=9.0.3"]
 
 [project.urls]
 Homepage = "https://www.c12qe.com"
@@ -61,7 +64,7 @@ Documentation = "https://c12qe.github.io/c12-callisto-clients/"
 Issues = "https://github.com/c12qe/c12simulator-clients/issues"
 
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=84.1.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
@@ -83,13 +86,13 @@ pythonpath = "src"
 [tool.pyright]
 include = ["src/c12_callisto_clients"]
 extraPaths = ["src"]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 typeCheckingMode = "standard"
 venvPath = "."
 venv = ".venv"
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 src = ["src"]
 exclude = [
